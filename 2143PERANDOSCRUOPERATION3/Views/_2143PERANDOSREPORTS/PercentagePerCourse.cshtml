@@ -1,0 +1,65 @@
+@{
+    ViewData["Title"] = "Percentage Per Course";
+}
+
+<h2>Student Distribution by Course</h2>
+<hr />
+
+<div class="mb-3">
+    <a asp-action="AllStudents" class="btn btn-secondary">All Students</a>
+    <a asp-action="GenderPercentage" class="btn btn-secondary">Gender Statistics</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <canvas id="courseChart"></canvas>
+    </div>
+</div>
+
+<a asp-controller="_2143PERANDOSDASHBOARD" asp-action="Index" class="btn btn-primary mt-4">Back to Dashboard</a>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function() {
+            var labels = @Html.Raw(Json.Serialize(ViewBag.CourseLabels ?? new string[0]));
+            var data = @Html.Raw(Json.Serialize(ViewBag.CourseData ?? new double[0]));
+
+            var ctx = document.getElementById('courseChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Percentage of Students',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(99, 102, 241, 0.9)', // indigo
+                            'rgba(34, 197, 94, 0.9)',  // green
+                            'rgba(6, 182, 212, 0.9)',  // teal
+                            'rgba(99, 102, 241, 0.75)',
+                            'rgba(236, 72, 153, 0.9)',
+                            'rgba(249, 115, 22, 0.9)'
+                        ],
+                        borderColor: labels.map(() => 'rgba(255,255,255,0.9)'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        title: { display: true, text: 'Percentage of Students Per Course' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + (context.parsed || 0).toFixed(2) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

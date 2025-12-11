@@ -1,0 +1,63 @@
+@model IEnumerable<_2143PERANDOSCRUOPERATION3.Models._2143PERANDOSSTUDENT>
+
+@{
+    ViewData["Title"] = "Students Per Course Report";
+}
+
+<h2>Students Per Course Report</h2>
+<hr />
+
+<div class="mb-3">
+    <a asp-action="AllStudents" class="btn btn-secondary">All Students</a>
+    <a asp-action="BirthdayCelebrants" class="btn btn-secondary">Birthday Celebrants</a>
+</div>
+
+<form method="get" class="mb-4">
+    <div class="row">
+        <div class="col-md-6">
+            <label>Select Course:</label>
+            <select name="courseId" class="form-control" onchange="this.form.submit()">
+                <option value="">-- Select a Course --</option>
+                @foreach (var course in ViewBag.Courses as List<_2143PERANDOSCRUOPERATION3.Models._2143PERANDOSCOURSE>)
+                {
+                    <option value="@course.COURSEID">@course.DESCRIPTION</option>
+                }
+            </select>
+        </div>
+    </div>
+</form>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Birthday</th>
+                <th>Gender</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td>@student.STUDENTID</td>
+                    <td>@student.FNAME @student.MNAME @student.LNAME</td>
+                    <td>@student.BDAY.ToShortDateString()</td>
+                    <td>@student.GENDER</td>
+                    <td>@student.Course?.DESCRIPTION</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p><strong>Total Students: @Model.Count()</strong></p>
+}
+else
+{
+    <div class="alert alert-info">Please select a course to view students.</div>
+}
+
+<a asp-controller="_2143PERANDOSDASHBOARD" asp-action="Index" class="btn btn-primary">Back to Dashboard</a>

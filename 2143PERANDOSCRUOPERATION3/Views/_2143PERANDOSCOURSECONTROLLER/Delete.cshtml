@@ -1,0 +1,28 @@
+@model _2143PERANDOSCRUOPERATION3.Models._2143PERANDOSCOURSE
+
+@{
+    ViewData["Title"] = "Delete Course";
+}
+
+<h2>Delete Course</h2>
+<hr />
+
+<div class="alert alert-danger">
+    <h3>Are you sure you want to delete this course?</h3>
+</div>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Course ID</dt>
+        <dd class="col-sm-9">@Model.COURSEID</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">@Model.DESCRIPTION</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="COURSEID" />
+        <input type="submit" value="Delete" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

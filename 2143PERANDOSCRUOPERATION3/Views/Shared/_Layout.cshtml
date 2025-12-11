@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        @Html.Raw(@"
+        /* Theme variables */
+        :root {
+            --primary-700: #166534;
+            --primary-500: #16a34a;
+            --primary-300: #4ade80;
+            --accent: #059669;
+            --muted: rgba(255, 255, 255, 0.9);
+            --card-bg: #ffffff;
+        }
+
+        /* Header gradient and animation */
+        .app-header {
+            background: linear-gradient(90deg, var(--primary-700) 0%, var(--primary-500) 50%, var(--primary-300) 100%);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 28px rgba(6, 95, 70, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            will-change: transform, box-shadow;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            animation: headerPulse 6s ease-in-out infinite;
+        }
+
+        @keyframes headerPulse {
+            0% {
+                box-shadow: 0 6px 18px rgba(6, 95, 70, 0.08);
+            }
+
+            50% {
+                box-shadow: 0 14px 36px rgba(6, 95, 70, 0.12);
+                transform: translateY(-2px);
+            }
+
+            100% {
+                box-shadow: 0 6px 18px rgba(6, 95, 70, 0.08);
+                transform: translateY(0);
+            }
+        }
+
+        .app-header:hover {
+            transform: translateY(-2px);
+        }
+
+        .app-nav a {
+            color: var(--muted);
+            display: inline-block;
+            position: relative;
+            padding: 6px 8px;
+            margin-right: 6px;
+            transition: color 180ms ease, transform 150ms ease;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        /* animated underline */
+        .app-nav a::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            bottom: -6px;
+            height: 3px;
+            width: 60%;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 4px;
+            transform-origin: center;
+            transition: transform 260ms cubic-bezier(.2, .9, .3, 1), opacity 160ms;
+            opacity: 0;
+        }
+
+        .app-nav a:hover::after,
+        .app-nav a:focus::after {
+            transform: translateX(-50%) scaleX(1);
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .app-nav a:hover {
+            color: #fff;
+            transform: translateY(-3px);
+            text-decoration: none;
+        }
+
+        .app-container {
+            background: linear-gradient(180deg, #f6fbf6 0%, #eef9ef 100%);
+            min-height: calc(100vh - 120px);
+            padding: 32px 40px;
+        }
+
+        .page-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(16, 24, 40, 0.06);
+            transition: transform 200ms ease, box-shadow 200ms ease;
+        }
+
+        .page-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 46px rgba(16, 24, 40, 0.08);
+        }
+
+        .table-header-gradient {
+            background: linear-gradient(90deg, var(--primary-500) 0%, var(--primary-300) 100%);
+            color: #fff;
+        }
+
+        /* Green button styles with animation */
+        .btn-gradient {
+            background: linear-gradient(90deg, var(--primary-300) 0%, var(--primary-500) 100%);
+            color: #052e14;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            box-shadow: 0 8px 22px rgba(6, 95, 70, 0.10);
+            transition: transform 180ms ease, box-shadow 220ms ease, filter 180ms ease;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 18px 40px rgba(6, 95, 70, 0.14);
+            filter: saturate(1.05);
+        }
+
+        /* Delete / danger button - red style */
+        .btn-pink {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%); /* red gradient */
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: transform 180ms ease, box-shadow 220ms ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .btn-pink:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px rgba(220, 38, 38, 0.14);
+            filter: brightness(1.02);
+        }
+
+        /* Edit button - blue style */
+        .btn-edit {
+            /* natural blue similar to Bootstrap primary */
+            background: linear-gradient(90deg, #0d6efd 0%, #1e90ff 100%);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            box-shadow: 0 8px 22px rgba(13, 110, 253, 0.12);
+            transition: transform 160ms ease, box-shadow 200ms ease, filter 160ms ease;
+            text-decoration: none; /* remove underline */
+        }
+
+        .btn-edit, a.btn-edit { text-decoration: none !important; }
+        .btn-edit:hover, a.btn-edit:hover, .btn-edit:focus, a.btn-edit:focus { text-decoration: none !important; }
+
+        .btn-edit i { font-size: 1rem; }
+
+        .btn-edit:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 18px 40px rgba(13, 110, 253, 0.18);
+            filter: brightness(1.02);
+        }
+
+        .btn-edit:active { transform: translateY(-1px) scale(0.995); }
+
+        .search-input {
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid rgba(6, 95, 70, 0.06);
+            transition: box-shadow .18s ease, transform .12s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 6px 20px rgba(6, 95, 70, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .filter-select {
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid rgba(6, 95, 70, 0.06);
+        }
+
+        footer.site-footer {
+            background: linear-gradient(180deg, #f0faf2 0%, #eef8ef 100%);
+            padding: 28px 40px;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            color: #25623a;
+            margin-top: 28px;
+            box-shadow: 0 -6px 18px rgba(6, 95, 70, 0.03);
+        }
+
+        /* Small utility for icon circles */
+        .icon-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            transition: background 180ms ease, transform 160ms ease;
+        }
+
+        .icon-circle:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Make nav and header responsive */
+        @media (max-width: 767px) {
+            .app-header {
+                padding: 12px;
+                border-radius: 10px;
+            }
+
+            .app-nav {
+                margin-top: 8px;
+            }
+
+            .app-nav a {
+                display: block;
+                margin: 6px 0;
+            }
+        }
+        ") %>
+    </style>
+</head>
+
+<body>
+    <header class="container-fluid mb-4">
+        <div class="d-flex align-items-center justify-content-between app-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-mortarboard-fill fs-4 me-2"></i>
+                    <strong>2143PERANDOS SMS</strong>
+                </div>
+                <nav class="app-nav ms-4">
+                    <a class="me-3" asp-controller="_2143PERANDOSDASHBOARD" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i>
+                        Dashboard</a>
+                    <a class="me-3" asp-controller="_2143PERANDOSSTUDENTCONTROLLER" asp-action="Index"><i class="bi bi-people me-1"></i>
+                        Students</a>
+                    <a class="me-3" asp-controller="_2143PERANDOSCOURSECONTROLLER" asp-action="Index"><i class="bi bi-journal-bookmark me-1"></i>
+                        Courses</a>
+                    <a class="me-3" asp-controller="_2143PERANDOSREPORTS" asp-action="AllStudents"><i class="bi bi-bar-chart-line me-1"></i>
+                        Reports</a>
+                </nav>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-none d-md-block">@{ var user = Context.Session.GetString("UserName"); }<i class="bi bi-person-circle me-1"></i>
+                    <span>@(user ?? "Admin User")</span></div>
+                <a class="text-white text-decoration-none" asp-controller="_2143PERANDOSLOGIN" asp-action="Logout"><i class="bi bi-box-arrow-right"></i>
+                    Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container app-container">
+        @RenderBody()
+    </main>
+
+    <footer class="container site-footer">
+        <div class="text-center">&copy; 2025 - 2143PERANDOS Student Management System</div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

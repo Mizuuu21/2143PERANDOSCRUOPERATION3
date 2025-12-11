@@ -1,0 +1,145 @@
+@model IEnumerable<_2143PERANDOSCRUOPERATION3.Models._2143PERANDOSSTUDENT>
+
+@{
+    ViewData["Title"] = "All Students Report";
+}
+
+<h2>All Students Report</h2>
+<hr />
+
+<!-- Toggle between List and Statistics -->
+<div class="mb-3 d-flex align-items-center gap-3">
+    <div class="btn-group" role="group" aria-label="View toggle">
+        <button id="btnListView" type="button" class="btn btn-outline-primary active">List</button>
+        <button id="btnStatsView" type="button" class="btn btn-outline-primary">Statistics</button>
+    </div>
+</div>
+
+<!-- LIST SECTION -->
+<div id="listSection">
+    <div class="mb-3">
+        <a asp-action="StudentPerCourse" class="btn btn-secondary">Students Per Course</a>
+        <a asp-action="BirthdayCelebrants" class="btn btn-secondary">Birthday Celebrants</a>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Birthday</th>
+                <th>Gender</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td>@student.STUDENTID</td>
+                    <td>@student.FNAME @student.MNAME @student.LNAME</td>
+                    <td>@student.BDAY.ToShortDateString()</td>
+                    <td>@student.GENDER</td>
+                    <td>@student.Course?.DESCRIPTION</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p><strong>Total Students: @Model.Count()</strong></p>
+
+    <a asp-controller="_2143PERANDOSDASHBOARD" asp-action="Index" class="btn btn-primary">Back to Dashboard</a>
+</div>
+
+<!-- STATISTICS SECTION (hidden by default) -->
+<div id="statsSection" style="display:none;">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h5>Percentage of Students per Course</h5>
+            <canvas id="courseChart" style="max-height:300px;"></canvas>
+            <div class="mt-2"><a asp-action="PercentagePerCourse" class="btn btn-link">Open detailed course chart</a></div>
+        </div>
+        <div class="col-md-6">
+            <h5>Gender Distribution</h5>
+            <canvas id="genderChart" style="max-height:300px;"></canvas>
+            <div class="mt-2"><a asp-action="GenderPercentage" class="btn btn-link">Open detailed gender chart</a></div>
+        </div>
+    </div>
+
+    <a asp-controller="_2143PERANDOSDASHBOARD" asp-action="Index" class="btn btn-primary">Back to Dashboard</a>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function() {
+            // Toggle views
+            var btnList = document.getElementById('btnListView');
+            var btnStats = document.getElementById('btnStatsView');
+            var listSection = document.getElementById('listSection');
+            var statsSection = document.getElementById('statsSection');
+
+            btnList.addEventListener('click', function() {
+                btnList.classList.add('active');
+                btnStats.classList.remove('active');
+                listSection.style.display = '';
+                statsSection.style.display = 'none';
+            });
+
+            btnStats.addEventListener('click', function() {
+                btnStats.classList.add('active');
+                btnList.classList.remove('active');
+                listSection.style.display = 'none';
+                statsSection.style.display = '';
+                // ensure charts render when stats tab is shown
+                renderCharts();
+            });
+
+            // Chart data from server
+            var courseLabels = @Html.Raw(Json.Serialize(ViewBag.CourseLabels ?? new string[0]));
+            var courseData = @Html.Raw(Json.Serialize(ViewBag.CourseData ?? new double[0]));
+            var male = @Html.Raw(Json.Serialize(ViewBag.MalePercentage ?? 0));
+            var female = @Html.Raw(Json.Serialize(ViewBag.FemalePercentage ?? 0));
+
+            // Keep chart instances to avoid re-creating repeatedly
+            var courseChartInstance = null;
+            var genderChartInstance = null;
+
+            function renderCharts() {
+                // Render course chart if not already created
+                var ccanvas = document.getElementById('courseChart');
+                if (ccanvas && !courseChartInstance) {
+                    var cctx = ccanvas.getContext('2d');
+                    courseChartInstance = new Chart(cctx, {
+                        type: 'pie',
+                        data: {
+                            labels: courseLabels,
+                            datasets: [{
+                                data: courseData,
+                                backgroundColor: ['#6366f1','#22c55e','#06b6d4','#f97316','#ec4899','#f59e0b']
+                            }]
+                        },
+                        options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: false } } }
+                    });
+                }
+
+                // Render gender chart if not already created
+                var gcanvas = document.getElementById('genderChart');
+                if (gcanvas && !genderChartInstance) {
+                    var gctx = gcanvas.getContext('2d');
+                    genderChartInstance = new Chart(gctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Male','Female'],
+                            datasets: [{ data: [male, female], backgroundColor: ['#3b82f6','#ec4899'] }]
+                        },
+                        options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: false } } }
+                    });
+                }
+            }
+
+            // If statistics are visible on load (rare), render immediately
+            if (statsSection.style.display !== 'none') renderCharts();
+        })();
+    </script>
+}

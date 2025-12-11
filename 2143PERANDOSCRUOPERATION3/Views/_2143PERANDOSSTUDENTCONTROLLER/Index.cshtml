@@ -1,0 +1,107 @@
+@using System.Linq
+@using _2143PERANDOSCRUOPERATION3.Models
+@model IEnumerable<_2143PERANDOSSTUDENT>
+
+@{
+    ViewData["Title"] = "Students";
+    var currentSearch = ViewBag.SearchTerm as string ?? string.Empty;
+    var currentCourse = ViewBag.SelectedCourse as int?;
+    var courses = ViewBag.Courses as IEnumerable<_2143PERANDOSCOURSE> ?? Enumerable.Empty<_2143PERANDOSCOURSE>();
+
+    var fallbackCourses = new[] {
+        new _2143PERANDOSCOURSE { COURSEID = 1, DESCRIPTION = "Bachelor of Science in Computer Science" },
+        new _2143PERANDOSCOURSE { COURSEID = 2, DESCRIPTION = "Bachelor of Science in Information Technology" },
+        new _2143PERANDOSCOURSE { COURSEID = 3, DESCRIPTION = "Bachelor of Science in Business Administration" },
+        new _2143PERANDOSCOURSE { COURSEID = 4, DESCRIPTION = "Bachelor of Arts in Psychology" },
+        new _2143PERANDOSCOURSE { COURSEID = 5, DESCRIPTION = "Bachelor of Science in Engineering" }
+    };
+
+    var courseList = courses.Any() ? courses : fallbackCourses.AsEnumerable();
+}
+
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2>Students</h2>
+        <p class="text-muted">Manage student records</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a asp-action="Create" class="btn btn-primary btn-lg" style="background:linear-gradient(90deg,#3b82f6 0%,#60a5fa 100%);border:none;border-radius:10px;padding:10px 18px;color:#fff;"> <i class="bi bi-plus-circle"></i> Add New Student</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success rounded-pill">@TempData["Success"]</div>
+}
+
+<div class="page-card mb-4">
+    <form asp-action="Index" method="get">
+        <div class="row align-items-center g-3">
+            <div class="col-md-6">
+                <input type="text" name="searchTerm" value="@currentSearch" class="form-control search-input" placeholder="Search by name..." />
+            </div>
+            <div class="col-md-3">
+                <select name="courseId" class="form-control filter-select" onchange="this.form.submit()">
+                    <option value="">All Courses</option>
+                    @foreach (var c in courseList)
+                    {
+                        if (currentCourse.HasValue && currentCourse.Value == c.COURSEID)
+                        {
+                            <option value="@c.COURSEID" selected>@c.DESCRIPTION</option>
+                        }
+                        else
+                        {
+                            <option value="@c.COURSEID">@c.DESCRIPTION</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 text-end">
+                <!-- Filter button removed: selection auto-submits -->
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="page-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-header-gradient">
+                <tr>
+                    <th style="width:40px;">ID</th>
+                    <th>FIRST NAME</th>
+                    <th>LAST NAME</th>
+                    <th>MIDDLE NAME</th>
+                    <th>BIRTHDAY</th>
+                    <th>GENDER</th>
+                    <th>COURSE</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.STUDENTID</td>
+                        <td>@item.FNAME</td>
+                        <td>@item.LNAME</td>
+                        <td>@item.MNAME</td>
+                        <td>@item.BDAY.ToString("MMM dd, yyyy")</td>
+                        <td>@item.GENDER</td>
+                        <td>@item.Course?.DESCRIPTION</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.STUDENTID" class="btn-edit" style="margin-right:8px;"><i class="bi bi-pencil-square"></i> Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.STUDENTID" class="btn btn-pink" style="padding:6px 12px;border-radius:8px;"><i class="bi bi-trash"></i> Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // no client-side filtering; server-side handled by GET request; course select auto-submits
+    </script>
+}

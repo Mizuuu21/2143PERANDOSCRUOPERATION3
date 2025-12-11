@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Gender Percentage";
+}
+
+<h2>Gender Distribution</h2>
+<hr />
+
+<div class="mb-3">
+    <a asp-action="AllStudents" class="btn btn-secondary">All Students</a>
+    <a asp-action="PercentagePerCourse" class="btn btn-secondary">Course Statistics</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <canvas id="genderChart"></canvas>
+    </div>
+</div>
+
+<a asp-controller="_2143PERANDOSDASHBOARD" asp-action="Index" class="btn btn-primary mt-4">Back to Dashboard</a>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function() {
+            var male = @Html.Raw(Json.Serialize(ViewBag.MalePercentage ?? 0));
+            var female = @Html.Raw(Json.Serialize(ViewBag.FemalePercentage ?? 0));
+
+            var ctx = document.getElementById('genderChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{
+                        label: 'Percentage',
+                        data: [male, female],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.9)',
+                            'rgba(236, 72, 153, 0.9)'
+                        ],
+                        borderColor: [
+                            'rgba(255,255,255,0.9)',
+                            'rgba(255,255,255,0.9)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        title: { display: true, text: 'Gender Distribution of Students' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + (context.parsed || 0).toFixed(2) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

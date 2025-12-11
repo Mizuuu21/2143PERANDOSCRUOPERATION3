@@ -1,0 +1,35 @@
+@model IEnumerable<_2143PERANDOSCRUOPERATION3.Models._2143PERANDOSCOURSE>
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<h2>Courses</h2>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Course</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Course ID</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.COURSEID</td>
+                <td>@item.DESCRIPTION</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.COURSEID" class="btn-edit btn-sm" style="margin-right:8px;padding:6px 12px;border-radius:8px;"><i class="bi bi-pencil-square"></i> Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.COURSEID" class="btn btn-pink btn-sm" style="padding:6px 12px;border-radius:8px;"><i class="bi bi-trash"></i> Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

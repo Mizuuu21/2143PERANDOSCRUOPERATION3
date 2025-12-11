@@ -1,0 +1,67 @@
+@model _2143PERANDOSCRUOPERATION3.Models._2143PERANDOSSTUDENT
+
+@{
+    ViewData["Title"] = "Create Student";
+}
+
+<h2>Create New Student</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="FNAME" class="control-label"></label>
+                <input asp-for="FNAME" class="form-control" />
+                <span asp-validation-for="FNAME" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="LNAME" class="control-label"></label>
+                <input asp-for="LNAME" class="form-control" />
+                <span asp-validation-for="LNAME" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="MNAME" class="control-label"></label>
+                <input asp-for="MNAME" class="form-control" />
+                <span asp-validation-for="MNAME" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="BDAY" class="control-label"></label>
+                <input asp-for="BDAY" class="form-control" type="date" />
+                <span asp-validation-for="BDAY" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="GENDER" class="control-label"></label>
+                <select asp-for="GENDER" class="form-control">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+                <span asp-validation-for="GENDER" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="COURSEID" class="control-label"></label>
+                <select asp-for="COURSEID" class="form-control" asp-items="ViewBag.Courses">
+                    <option value="">-- Select Course --</option>
+                </select>
+                <span asp-validation-for="COURSEID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

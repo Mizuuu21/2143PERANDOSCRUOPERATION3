@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        /* Plain white background and simplified card styles */
+        body {
+            background: #ffffff; /* plain white */
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .login-card {
+            box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+            border-radius: 12px;
+            width: 480px;
+            background: #ffffff;
+        }
+        .login-card .card-header {
+            background: #ffffff; /* plain white header */
+            color: #111827; /* dark text */
+            border-bottom: 1px solid #e6e6e6;
+            text-align: center;
+        }
+        .login-card .card-header h3 { margin-bottom: 4px; }
+        .login-card .card-body { background: #ffffff; }
+        .login-card .btn-primary {
+            background: linear-gradient(90deg,#0d6efd 0%,#1e90ff 100%); /* blue gradient */
+            border: none;
+            box-shadow: 0 8px 20px rgba(13,110,253,0.08);
+            color: #fff;
+        }
+        .login-card .btn-primary:hover { filter: brightness(1.03); }
+    </style>
+</head>
+<body>
+    <div class="card login-card">
+        <div class="card-header text-center">
+            <h3 class="mb-0">Student Management System</h3>
+            <p class="mb-0">Login to Continue</p>
+        </div>
+        <div class="card-body p-4">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="fname" class="form-control" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="lname" class="form-control" required />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

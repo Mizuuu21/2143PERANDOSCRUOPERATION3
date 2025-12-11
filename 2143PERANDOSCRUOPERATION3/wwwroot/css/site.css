@@ -1,0 +1,41 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* Make default dark table headers green */
+.table-dark thead th,
+.table-dark th {
+  background: linear-gradient(90deg, #16a34a 0%, #059669 100%); /* green gradient */
+  color: #fff;
+  border-color: rgba(255,255,255,0.04);
+}
+
+/* Ensure .table-dark rows keep readable contrast */
+.table-dark {
+  background-color: transparent;
+}
+
+/* Utility class used in layout for green table headers */
+.table-header-gradient {
+  background: linear-gradient(90deg, #16a34a 0%, #059669 100%);
+  color: #fff;
+}
